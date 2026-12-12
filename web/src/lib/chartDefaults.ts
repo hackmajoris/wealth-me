@@ -100,6 +100,14 @@ export const KEY_EVENTS: KeyEvent[] = [
     icon: '★',
     desc: 'BTC crash ~$59k',
   },
+  {
+    id: 'quantum',
+    month: 'Dec 2026',
+    label: 'Quantum Scare',
+    color: '#f87171',
+    icon: '↓',
+    desc: 'Quantum/AI crypto-security fears, BTC 2-yr low',
+  },
 ];
 
 // Chart labels use 2-digit years ("Mar 20"); events may use 4-digit ("Mar 2020").

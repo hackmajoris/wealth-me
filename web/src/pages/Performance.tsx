@@ -1582,7 +1582,7 @@ export function Performance({ showModal }: PerformanceProps) {
             </div>
             <div className="data-table-wrap">
               <div className="table-scroll">
-                <table className="data-table">
+                <table className="data-table cards">
                   <thead>
                     <tr>
                       <th>Month</th>
@@ -1618,13 +1618,27 @@ export function Performance({ showModal }: PerformanceProps) {
                         return (
                           <tr key={m}>
                             <td>{m}</td>
-                            <td className={clsROI(portfolioRoi)}>{fmtPct(portfolioRoi)}</td>
-                            <td className={clsROI(cryptoRoi)}>{fmtPct(cryptoRoi)}</td>
-                            <td className={clsROI(stockRoi)}>{fmtPct(stockRoi)}</td>
-                            <td className={clsROI(spxRoi)}>{fmtPct(spxRoi)}</td>
-                            <td className={clsROI(nasdaqRoi)}>{fmtPct(nasdaqRoi)}</td>
-                            <td className="neu">{Math.round(cryptoAlloc)}%</td>
-                            <td className="neu">{Math.round(stocksAlloc)}%</td>
+                            <td data-label="Portfolio" className={clsROI(portfolioRoi)}>
+                              {fmtPct(portfolioRoi)}
+                            </td>
+                            <td data-label="Crypto ROI" className={clsROI(cryptoRoi)}>
+                              {fmtPct(cryptoRoi)}
+                            </td>
+                            <td data-label="Stocks ROI" className={clsROI(stockRoi)}>
+                              {fmtPct(stockRoi)}
+                            </td>
+                            <td data-label="S&P 500" className={clsROI(spxRoi)}>
+                              {fmtPct(spxRoi)}
+                            </td>
+                            <td data-label="Nasdaq" className={clsROI(nasdaqRoi)}>
+                              {fmtPct(nasdaqRoi)}
+                            </td>
+                            <td data-label="Crypto %" className="neu">
+                              {Math.round(cryptoAlloc)}%
+                            </td>
+                            <td data-label="Stocks %" className="neu">
+                              {Math.round(stocksAlloc)}%
+                            </td>
                           </tr>
                         );
                       })}

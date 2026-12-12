@@ -324,6 +324,39 @@
   max-height: 340px;
   overflow-y: auto;
 }
+.table-x {
+  overflow-x: auto;
+}
+
+/* Mobile: keep cells on one line so tables scroll horizontally instead of
+   squeezing, and pin the first column so rows stay identifiable. */
+@media (max-width: 900px) {
+  .table-scroll,
+  .table-x,
+  .data-table-wrap {
+    overscroll-behavior-x: contain;
+  }
+  .data-table th,
+  .data-table td {
+    white-space: nowrap;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  .data-table th:first-child,
+  .data-table td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--surface);
+    box-shadow: 1px 0 0 var(--border);
+  }
+  .data-table th:first-child {
+    background: var(--surface2);
+  }
+  .data-table tr:hover td:first-child {
+    background: var(--surface2);
+  }
+}
 
 /* ── Donut ── */
 .donut-wrap {
@@ -676,4 +709,161 @@
   background: var(--surface);
   color: var(--text);
   font-size: 13px;
+}
+
+/* ── Table → cards (phones) ──
+   Opt in with `.data-table.cards`. Each row becomes a card: first cell is the
+   title, `.cell-sub` a subtitle, `.cell-actions` pins top-right, and every
+   cell with `data-label` renders as a label/value pair in a 2-column grid. */
+@media (max-width: 640px) {
+  .data-table-wrap:has(.cards) {
+    background: none;
+    border: none;
+    border-radius: 0;
+    overflow: visible;
+  }
+  .data-table-wrap:has(.cards) .table-scroll,
+  .data-table-wrap:has(.cards) .table-x {
+    max-height: none !important;
+    overflow: visible;
+  }
+  .data-table-wrap .group-head {
+    padding: 16px 2px 8px !important;
+    background: none !important;
+    border: none !important;
+  }
+  .data-table-wrap > .table-scroll > div > div:first-child > .group-head {
+    padding-top: 0 !important;
+  }
+
+  .data-table.cards,
+  .data-table.cards tbody {
+    display: block;
+  }
+  .data-table.cards thead {
+    display: none;
+  }
+  .data-table.cards tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .data-table.cards tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 16px;
+    padding: 14px 16px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .data-table.cards td,
+  .data-table.cards td:first-child {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    box-shadow: none;
+    text-align: left !important;
+    white-space: normal;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+  .data-table.cards tr:hover td {
+    background: none;
+  }
+  .data-table.cards td[data-label]::before {
+    content: attr(data-label);
+    font-family: var(--font-sans);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--text3);
+  }
+
+  /* title */
+  .data-table.cards td:first-child {
+    grid-column: 1 / -1;
+    padding-right: 96px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  /* subtitle sits under the title, above the divider */
+  .data-table.cards td:first-child:has(+ .cell-sub) {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+  .data-table.cards td.cell-sub {
+    grid-column: 1 / -1;
+    margin-top: -12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-sans);
+  }
+  /* the sticky-column rule gives td:first-child z-index 1; grid items honour
+     z-index even when static, so the full-width title would sit over the
+     action buttons and swallow taps */
+  .data-table.cards td:first-child {
+    z-index: auto;
+  }
+  .data-table.cards td.cell-actions,
+  .data-table.cards td.cell-actions > div {
+    position: absolute;
+    top: 14px;
+    right: 12px;
+    z-index: 2;
+    flex-direction: row;
+    gap: 6px !important;
+  }
+  .data-table.cards td.cell-actions > div {
+    position: static;
+    display: flex;
+  }
+  /* inline styles on these buttons make them 13px glyphs: enlarge to a
+     40px touch target */
+  .data-table.cards td.cell-actions button {
+    width: 40px;
+    height: 40px;
+    padding: 0 !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px !important;
+    line-height: 1 !important;
+    border-radius: var(--radius-sm) !important;
+    background: var(--surface2) !important;
+    border: 1px solid var(--border) !important;
+  }
+  .data-table.cards td.cell-actions button:active {
+    background: var(--border2) !important;
+  }
+  .data-table.cards td:first-child {
+    min-height: 40px;
+    justify-content: center;
+  }
+  .data-table.cards td.cell-amount > div {
+    align-items: flex-start !important;
+  }
+}
+
+/* ROI colouring: must outrank `.data-table td { color }`; kept last so it
+   also wins over the card-mode value colour. */
+.data-table td.pos {
+  color: var(--green);
+}
+.data-table td.neg {
+  color: var(--red);
+}
+.data-table td.neu {
+  color: var(--text2);
 }

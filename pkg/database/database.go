@@ -3,6 +3,7 @@ package database
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/url"
@@ -11,6 +12,9 @@ import (
 
 	_ "github.com/mutecomm/go-sqlcipher/v4"
 )
+
+// ErrWrongKey is returned when the database cannot be read with the given key.
+var ErrWrongKey = errors.New("wrong DB_KEY or not a database")
 
 // Open opens the database, encrypting it first if DBKey is set and the file is plaintext.
 func Open(path, key string, log *slog.Logger) (*sql.DB, error) {
@@ -25,7 +29,7 @@ func Open(path, key string, log *slog.Logger) (*sql.DB, error) {
 	}
 	if err := db.Ping(); err != nil {
 		_ = db.Close()
-		return nil, fmt.Errorf("ping database (wrong DB_KEY?): %w", err)
+		return nil, fmt.Errorf("ping database: %w: %w", ErrWrongKey, err)
 	}
 	return db, nil
 }
@@ -187,7 +191,7 @@ func maybeEncryptExisting(dbPath, key string, log *slog.Logger) error {
 	}
 	if err := plain.Ping(); err != nil {
 		_ = plain.Close()
-		return fmt.Errorf("db is neither plaintext nor decryptable with the given DB_KEY: %w", err)
+		return fmt.Errorf("db is neither plaintext nor decryptable: %w: %w", ErrWrongKey, err)
 	}
 
 	log.Info("migrating database to encrypted format")

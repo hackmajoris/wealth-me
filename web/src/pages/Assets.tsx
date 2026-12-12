@@ -477,6 +477,7 @@ export function Assets() {
                 return (
                   <div key={date}>
                     <div
+                      className="group-head"
                       style={{
                         display: 'flex',
                         alignItems: 'center',
@@ -513,28 +514,41 @@ export function Assets() {
                         </button>
                       </div>
                     </div>
-                    <table className="data-table" style={{ margin: 0 }}>
-                      <tbody>
-                        {group.map((e) => (
-                          <tr key={e.id}>
-                            <td style={{ fontWeight: 500 }}>{e.name}</td>
-                            <td style={{ color: 'var(--text2)', fontSize: 12 }}>{e.category}</td>
-                            <td className="pos" style={{ fontWeight: 500, textAlign: 'right' }}>
-                              {fmtCompact(currency, e.amount)}
-                            </td>
-                            <td style={{ color: 'var(--text3)', fontSize: 12 }}>{e.note || '—'}</td>
-                            <td>
-                              <button
-                                style={{ ...btnStyle, color: 'var(--text2)' }}
-                                onClick={() => setModal({ type: 'edit', entry: e })}
+                    <div className="table-x">
+                      <table className="data-table cards" style={{ margin: 0 }}>
+                        <tbody>
+                          {group.map((e) => (
+                            <tr key={e.id}>
+                              <td style={{ fontWeight: 500 }}>{e.name}</td>
+                              <td
+                                className="cell-sub"
+                                style={{ color: 'var(--text2)', fontSize: 12 }}
                               >
-                                ✎
-                              </button>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                                {e.category}
+                              </td>
+                              <td
+                                data-label="Amount"
+                                className="pos cell-amount"
+                                style={{ fontWeight: 500, textAlign: 'right' }}
+                              >
+                                {fmtCompact(currency, e.amount)}
+                              </td>
+                              <td data-label="Note" style={{ color: 'var(--text3)', fontSize: 12 }}>
+                                {e.note || '—'}
+                              </td>
+                              <td className="cell-actions">
+                                <button
+                                  style={{ ...btnStyle, color: 'var(--text2)' }}
+                                  onClick={() => setModal({ type: 'edit', entry: e })}
+                                >
+                                  ✎
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 );
               })}

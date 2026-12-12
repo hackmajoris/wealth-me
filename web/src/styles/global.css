@@ -73,6 +73,9 @@ body {
   .layout {
     flex-direction: column !important;
   }
+  .page-header {
+    flex-wrap: wrap;
+  }
   .kpi-grid {
     grid-template-columns: repeat(2, 1fr) !important;
   }

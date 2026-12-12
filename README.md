@@ -17,7 +17,7 @@ A personal wealth tracking application for monitoring savings, investments, asse
 
 ## Prerequisites
 
-- Go 1.22+
+- Go 1.25+
 - Node 20+
 - [golangci-lint](https://golangci-lint.run/)
 - Docker (for containerised deployment)
@@ -37,6 +37,26 @@ make clean            # remove build artifacts
 ```
 
 The dev server listens on `http://localhost:8080` by default.
+
+## Desktop app
+
+`cmd/desktop` runs the same app in a native window ([Wails](https://wails.io/)).
+The webview talks to the Go handler directly, so no port is opened.
+
+```bash
+make desktop          # build .bin/wealth-me-desktop
+make desktop-run      # build and run it, loading .env like docker compose
+make desktop-app      # macOS: build .bin/Wealth Me.app
+make desktop-install  # macOS: copy the app to /Applications
+make desktop-icon     # macOS: regenerate AppIcon.icns from icon.svg
+```
+
+- Linux builds need `libgtk-3-dev` and `libwebkit2gtk-4.0-dev`.
+- The macOS bundle is ad-hoc signed, not notarized. On another Mac, right-click
+  the app and choose Open the first time.
+- An app opened from Finder has no environment. If the database is encrypted
+  and `DB_KEY` is unset, the app asks for the key and stores it in the macOS
+  Keychain (service `Wealth Me`). Other platforms need `DB_KEY` set.
 
 ## Demo
 

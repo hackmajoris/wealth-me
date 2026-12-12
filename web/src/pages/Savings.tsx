@@ -457,6 +457,8 @@ export function Savings({
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'flex-end',
+            flexWrap: 'wrap',
+            gap: 12,
           }}
         >
           <div className="section-title">
@@ -465,7 +467,7 @@ export function Savings({
               <span className="entries-badge">{savingsEntries.length}</span>
             )}
           </div>
-          <div style={{ display: 'flex', gap: 12, alignItems: 'flex-end' }}>
+          <div style={{ display: 'flex', gap: 12, alignItems: 'flex-end', flexWrap: 'wrap' }}>
             <div>
               <label
                 style={{ display: 'block', fontSize: 12, color: 'var(--text3)', marginBottom: 4 }}
@@ -552,7 +554,7 @@ export function Savings({
         ) : (
           <div className="data-table-wrap">
             <div className="table-scroll">
-              <table className="data-table">
+              <table className="data-table cards">
                 <thead>
                   <tr>
                     <th>Month</th>
@@ -571,17 +573,24 @@ export function Savings({
                     .map((entry) => (
                       <tr key={entry.id}>
                         <td>{entry.monthFull}</td>
-                        <td>{fmt(entry.netIncome)}</td>
-                        <td className="neg">{fmt(entry.totalExpenses)}</td>
-                        <td className="pos">{fmt(entry.savings)}</td>
-                        <td className={entry.savingRate >= savingsTarget ? 'pos' : 'neg'}>
+                        <td data-label="Net income">{fmt(entry.netIncome)}</td>
+                        <td data-label="Expenses" className="neg">
+                          {fmt(entry.totalExpenses)}
+                        </td>
+                        <td data-label="Saved" className="pos">
+                          {fmt(entry.savings)}
+                        </td>
+                        <td
+                          data-label="Rate"
+                          className={entry.savingRate >= savingsTarget ? 'pos' : 'neg'}
+                        >
                           {entry.savingRate.toFixed(1)}%
                         </td>
-                        <td>
+                        <td className="cell-actions">
                           <div style={{ display: 'flex', gap: 2 }}>
                             <button
                               onClick={() => setSavingsModal(entry)}
-                              style={{ ...btnStyle, color: 'var(--text3)' }}
+                              style={{ ...btnStyle, color: 'var(--text2)' }}
                               title="Edit"
                             >
                               ✎

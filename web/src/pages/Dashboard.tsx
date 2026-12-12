@@ -368,6 +368,74 @@ export function Dashboard() {
 
   const savingsLabels = chronologicalSavings.map((e) => e.month);
 
+  // ── Current year (YTD) stats ─────────────────────────────────────────────
+  const curYear = new Date().getFullYear();
+  // "Apr 24" / "Apr 2024" → 2024
+  const yearOfLabel = (m: string): number => {
+    const y = m.split(' ').pop() ?? '';
+    return y.length === 2 ? 2000 + Number(y) : Number(y);
+  };
+  const ytdSavings = savingsEntries.filter((e) => e.yr === curYear);
+  const ytdIncome = ytdSavings.reduce((s, e) => s + e.netIncome, 0);
+  const ytdExpenses = ytdSavings.reduce((s, e) => s + e.totalExpenses, 0);
+  const ytdSaved = ytdSavings.reduce((s, e) => s + e.savings, 0);
+  const ytdExpenseRatio = ytdIncome > 0 ? (ytdExpenses / ytdIncome) * 100 : null;
+  const ytdSavingRate = ytdIncome > 0 ? (ytdSaved / ytdIncome) * 100 : null;
+  const ytdVsTarget = ytdSavingRate !== null ? ytdSavingRate - savingsTarget : 0;
+
+  const ytdIdx = allMonths.flatMap((m, i) => (yearOfLabel(m) === curYear ? [i] : []));
+  const hasYtdPortfolio = ytdIdx.length > 0;
+  const ytdInvestedCrypto = ytdIdx.reduce((s, i) => s + monthlyInvestedCrypto[i], 0);
+  const ytdInvestedStocks = ytdIdx.reduce((s, i) => s + monthlyInvestedStocks[i], 0);
+  const ytdInvested = ytdInvestedCrypto + ytdInvestedStocks;
+  // Start-of-year baseline = last month of previous year (0 if portfolio began this year).
+  const ytdBaseIdx = hasYtdPortfolio ? ytdIdx[0] - 1 : -1;
+  const ytdStartValue = ytdBaseIdx >= 0 ? combinedReturn[ytdBaseIdx] : 0;
+  const ytdStartInvested = ytdBaseIdx >= 0 ? combinedInvested[ytdBaseIdx] : 0;
+  const ytdEndIdx = hasYtdPortfolio ? ytdIdx[ytdIdx.length - 1] : -1;
+  // Market gain only: value change minus new money put in this year.
+  const ytdGain =
+    ytdEndIdx >= 0
+      ? combinedReturn[ytdEndIdx] - ytdStartValue - (combinedInvested[ytdEndIdx] - ytdStartInvested)
+      : 0;
+  const ytdGainBase = ytdStartValue + (combinedInvested[ytdEndIdx] ?? 0) - ytdStartInvested;
+  const ytdGainPct = ytdGainBase > 0 ? (ytdGain / ytdGainBase) * 100 : 0;
+
+  // Change of a NW_MONTHS-aligned series this year: last value this year minus
+  // the last value before the year (or the first value this year if none).
+  const ytdChange = (series: (number | null)[]): number | null => {
+    let base: number | null = null;
+    let first: number | null = null;
+    let last: number | null = null;
+    NW_MONTHS.forEach((m, i) => {
+      const v = series[i];
+      if (v === null) return;
+      const y = yearOfLabel(m);
+      if (y < curYear) base = v;
+      else if (y === curYear) {
+        if (first === null) first = v;
+        last = v;
+      }
+    });
+    const from = base ?? first;
+    return last !== null && from !== null ? last - from : null;
+  };
+  const ytdNwChange = ytdChange(nwTotal);
+  const ytdDebtChangeRaw = ytdChange(nwDebts);
+  const ytdDebtPaidUSD =
+    ytdDebtChangeRaw !== null
+      ? -convertCurrency(
+          ytdDebtChangeRaw,
+          debtsCurrency,
+          'USD',
+          exchangeRates.usdToRon,
+          exchangeRates.eurToRon
+        )
+      : null;
+  const ytdByRate = [...ytdSavings].sort((a, b) => b.savingRate - a.savingRate);
+  const ytdBest = ytdByRate[0] ?? null;
+  const ytdWorst = ytdByRate.length > 1 ? ytdByRate[ytdByRate.length - 1] : null;
+
   // Early retirement runs in USD: savings amounts are converted from `currency`
   // at the current rate; the portfolio is already in USD.
   const toUsd = (v: number) =>
@@ -389,20 +457,28 @@ export function Dashboard() {
   const savingsIncome = chronologicalSavings.map((e) => e.netIncome);
   const savingsExpenses = chronologicalSavings.map((e) => e.totalExpenses);
 
+  // Net Worth follows the selected time range too.
+  const { start: nwStart } = sliceRange(range, NW_MONTHS.length);
+  const nwMonthsR = NW_MONTHS.slice(nwStart);
+  const nwPortfolioR = nwPortfolio.slice(nwStart);
+  const nwDebtsR = nwDebts.slice(nwStart);
+  const nwTotalR = nwTotal.slice(nwStart);
+  const nwNoAssetsR = nwNoAssets.slice(nwStart);
+
   // Year-grouped variants for Dashboard charts
   const _nwGrp =
     nwGrouping === 'year'
       ? groupByYear(
-          NW_MONTHS,
-          [nwPortfolio, nwDebts, nwTotal, nwNoAssets],
+          nwMonthsR,
+          [nwPortfolioR, nwDebtsR, nwTotalR, nwNoAssetsR],
           ['last', 'last', 'last', 'last']
         )
       : null;
-  const nwLabels = _nwGrp ? _nwGrp.years : NW_MONTHS;
-  const nwPortG = _nwGrp ? _nwGrp.grouped[0] : nwPortfolio;
-  const nwDebtG = _nwGrp ? _nwGrp.grouped[1] : nwDebts;
-  const nwTotalG = _nwGrp ? _nwGrp.grouped[2] : nwTotal;
-  const nwNoAssetsG = _nwGrp ? _nwGrp.grouped[3] : nwNoAssets;
+  const nwLabels = _nwGrp ? _nwGrp.years : nwMonthsR;
+  const nwPortG = _nwGrp ? _nwGrp.grouped[0] : nwPortfolioR;
+  const nwDebtG = _nwGrp ? _nwGrp.grouped[1] : nwDebtsR;
+  const nwTotalG = _nwGrp ? _nwGrp.grouped[2] : nwTotalR;
+  const nwNoAssetsG = _nwGrp ? _nwGrp.grouped[3] : nwNoAssetsR;
 
   const _portGrp =
     portGrouping === 'year'
@@ -575,13 +651,112 @@ export function Dashboard() {
             </div>
           )}
 
+          {/* KPI Row — Current year */}
+          {(ytdSavings.length > 0 || hasYtdPortfolio) && (
+            <div>
+              <div className="section-row" style={{ marginBottom: 10 }}>
+                <div className="section-title">{curYear} · Year to date</div>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+                <div className="kpi-grid">
+                  <div className="kpi-card">
+                    <div className="kpi-label">Income vs Expenses</div>
+                    <div className="kpi-value">{ytdSavings.length > 0 ? fmt(ytdIncome) : '—'}</div>
+                    <div className="kpi-change neu">
+                      {ytdExpenseRatio !== null
+                        ? `${fmt(ytdExpenses)} spent · ${Math.round(ytdExpenseRatio)}% of income`
+                        : 'No savings entries'}
+                    </div>
+                  </div>
+                  <div className="kpi-card">
+                    <div className="kpi-label">Saving Rate {curYear}</div>
+                    <div className={`kpi-value ${ytdVsTarget >= 0 ? 'pos' : 'neg'}`}>
+                      {ytdSavingRate !== null ? `${ytdSavingRate.toFixed(1)}%` : '—'}
+                    </div>
+                    <div className={`kpi-change ${ytdVsTarget >= 0 ? 'pos' : 'neg'}`}>
+                      {ytdSavingRate !== null
+                        ? `${fmt(ytdSaved)} saved · ${ytdVsTarget >= 0 ? '▲' : '▼'} ${Math.abs(
+                            Math.round(ytdVsTarget * 10) / 10
+                          )}% vs target`
+                        : '—'}
+                    </div>
+                  </div>
+                  <div className="kpi-card">
+                    <div className="kpi-label">Invested {curYear}</div>
+                    <div className="kpi-value">
+                      {hasYtdPortfolio ? fmt$(ytdInvested, true) : '—'}
+                    </div>
+                    <div className="kpi-change neu">
+                      {hasYtdPortfolio
+                        ? `Crypto ${fmt$(ytdInvestedCrypto, true)} · Stocks ${fmt$(ytdInvestedStocks, true)}`
+                        : 'No portfolio data'}
+                    </div>
+                  </div>
+                  <div className="kpi-card">
+                    <div className="kpi-label">Portfolio Gain {curYear}</div>
+                    <div className={`kpi-value ${clsROI(ytdGain)}`}>
+                      {hasYtdPortfolio ? fmtSign$(ytdGain) : '—'}
+                    </div>
+                    <div className={`kpi-change ${clsROI(ytdGainPct)}`}>
+                      {hasYtdPortfolio ? `${fmtPct(ytdGainPct)} YTD · excl. deposits` : '—'}
+                    </div>
+                  </div>
+                </div>
+                <div className="kpi-grid">
+                  <div className="kpi-card">
+                    <div className="kpi-label">Net Worth Change {curYear}</div>
+                    <div className={`kpi-value ${clsROI(ytdNwChange ?? 0)}`}>
+                      {ytdNwChange !== null ? fmtSign$(ytdNwChange) : '—'}
+                    </div>
+                    <div className="kpi-change neu">Incl. assets & debts</div>
+                  </div>
+                  <div className="kpi-card">
+                    <div className="kpi-label">Debt Paid Off {curYear}</div>
+                    <div className={`kpi-value ${clsROI(ytdDebtPaidUSD ?? 0)}`}>
+                      {ytdDebtPaidUSD !== null ? fmtSign$(ytdDebtPaidUSD) : '—'}
+                    </div>
+                    <div className="kpi-change neu">
+                      {ytdDebtPaidUSD !== null && ytdDebtPaidUSD < 0
+                        ? 'Debt grew · in USD'
+                        : 'in USD'}
+                    </div>
+                  </div>
+                  <div className="kpi-card">
+                    <div className="kpi-label">Best Month {curYear}</div>
+                    <div className="kpi-value pos">
+                      {ytdBest ? `${ytdBest.savingRate.toFixed(1)}%` : '—'}
+                    </div>
+                    <div className="kpi-change neu">
+                      {ytdBest
+                        ? `${ytdBest.month} · ${fmt(ytdBest.savings)} saved`
+                        : 'No savings entries'}
+                    </div>
+                  </div>
+                  <div className="kpi-card">
+                    <div className="kpi-label">Worst Month {curYear}</div>
+                    <div
+                      className={`kpi-value ${ytdWorst && ytdWorst.savingRate < savingsTarget ? 'neg' : 'pos'}`}
+                    >
+                      {ytdWorst ? `${ytdWorst.savingRate.toFixed(1)}%` : '—'}
+                    </div>
+                    <div className="kpi-change neu">
+                      {ytdWorst
+                        ? `${ytdWorst.month} · ${fmt(ytdWorst.savings)} saved`
+                        : 'Needs 2+ months'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Portfolio Charts */}
           {hasPortfolioData && (
             <>
               {/* Net Worth — full width */}
               <div>
                 <div className="section-row" style={{ marginBottom: 10 }}>
-                  <div className="section-title">Net Worth · {NW_MONTHS[0] ?? '—'} – Present</div>
+                  <div className="section-title">Net Worth · {nwMonthsR[0] ?? '—'} – Present</div>
                 </div>
                 <ChartCard
                   label="Net Worth Overview"

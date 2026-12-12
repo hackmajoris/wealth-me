@@ -292,8 +292,12 @@ export function Stocks({ showModal, entries, onRefresh }: StocksProps) {
       <div className="kpi-grid">
         <div className="kpi-card">
           <div className="kpi-label">Current Value</div>
-          <div className="kpi-value pos">{fmt$(data.current.stocksValue, true)}</div>
-          <div className="kpi-change pos">{fmtPct(data.current.stocksRoi)} ROI</div>
+          <div className={`kpi-value ${clsROI(data.current.stocksRoi)}`}>
+            {fmt$(data.current.stocksValue, true)}
+          </div>
+          <div className={`kpi-change ${clsROI(data.current.stocksRoi)}`}>
+            {fmtPct(data.current.stocksRoi)} ROI
+          </div>
         </div>
         <div className="kpi-card">
           <div className="kpi-label">Total Invested</div>
@@ -488,7 +492,7 @@ export function Stocks({ showModal, entries, onRefresh }: StocksProps) {
         </div>
         <div className="data-table-wrap">
           <div className="table-scroll">
-            <table className="data-table">
+            <table className="data-table cards">
               <thead>
                 <tr>
                   <th>Month</th>
@@ -518,16 +522,20 @@ export function Stocks({ showModal, entries, onRefresh }: StocksProps) {
                     return (
                       <tr key={m}>
                         <td>{m}</td>
-                        <td>{fmt$(ret)}</td>
-                        <td>{fmt$(invested)}</td>
-                        <td className={clsROI(gain)}>{fmtSign$(gain)}</td>
-                        <td className={clsROI(roi)}>{fmtPct(roi)}</td>
-                        <td>
+                        <td data-label="Return">{fmt$(ret)}</td>
+                        <td data-label="Invested">{fmt$(invested)}</td>
+                        <td data-label="Gain" className={clsROI(gain)}>
+                          {fmtSign$(gain)}
+                        </td>
+                        <td data-label="ROI" className={clsROI(roi)}>
+                          {fmtPct(roi)}
+                        </td>
+                        <td className="cell-actions">
                           {entry && (
                             <div style={{ display: 'flex', gap: 2 }}>
                               <button
                                 onClick={() => handleTableEdit(entry)}
-                                style={{ ...btnStyle, color: 'var(--text3)' }}
+                                style={{ ...btnStyle, color: 'var(--text2)' }}
                                 title="Edit"
                               >
                                 ✎

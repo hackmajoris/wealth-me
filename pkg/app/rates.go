@@ -1,4 +1,4 @@
-package main
+package app
 
 import (
 	"context"
@@ -9,9 +9,9 @@ import (
 	"github.com/hackmajoris/go-finance/pkg/yahoo"
 )
 
-// fetchExchangeRates fetches current exchange rates and stores them in the database.
+// FetchExchangeRates fetches current exchange rates and stores them in the database.
 // Uses FetchFXRates (v8 endpoint, no crumb) so it works in Docker.
-func fetchExchangeRates(db *sql.DB) error {
+func FetchExchangeRates(db *sql.DB) error {
 	client, err := yahoo.New()
 	if err != nil {
 		return fmt.Errorf("create yahoo client: %w", err)

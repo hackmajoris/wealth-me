@@ -7,7 +7,7 @@ COPY web/ .
 RUN npm run build
 
 # Stage 2: Build Go binary (CGO required for go-sqlcipher)
-FROM golang:1.22 AS builder
+FROM golang:1.25-bookworm AS builder
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libssl-dev \
     && rm -rf /var/lib/apt/lists/*

@@ -570,6 +570,7 @@ export function Debts() {
                 return (
                   <div key={date}>
                     <div
+                      className="group-head"
                       style={{
                         display: 'flex',
                         alignItems: 'center',
@@ -606,58 +607,71 @@ export function Debts() {
                         </button>
                       </div>
                     </div>
-                    <table className="data-table" style={{ margin: 0 }}>
-                      <tbody>
-                        {group.map((e) => (
-                          <tr key={e.id}>
-                            <td style={{ fontWeight: 500 }}>{e.name}</td>
-                            <td style={{ color: 'var(--text2)', fontSize: 12 }}>{e.category}</td>
-                            <td className="neg" style={{ fontWeight: 500, textAlign: 'right' }}>
-                              <div
-                                style={{
-                                  display: 'flex',
-                                  flexDirection: 'column',
-                                  alignItems: 'flex-end',
-                                  gap: 2,
-                                }}
+                    <div className="table-x">
+                      <table className="data-table cards" style={{ margin: 0 }}>
+                        <tbody>
+                          {group.map((e) => (
+                            <tr key={e.id}>
+                              <td style={{ fontWeight: 500 }}>{e.name}</td>
+                              <td
+                                className="cell-sub"
+                                style={{ color: 'var(--text2)', fontSize: 12 }}
                               >
-                                <span>{fmtCompact(e.currency || currency, e.amount)}</span>
-                                {e.currency && e.currency !== currency && (
-                                  <span style={{ fontSize: 11, color: 'var(--text3)' }}>
-                                    ≈{' '}
-                                    {fmtCompact(
-                                      currency,
-                                      convertCurrency(
-                                        e.amount,
-                                        e.currency,
+                                {e.category}
+                              </td>
+                              <td
+                                data-label="Amount"
+                                className="neg cell-amount"
+                                style={{ fontWeight: 500, textAlign: 'right' }}
+                              >
+                                <div
+                                  style={{
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    alignItems: 'flex-end',
+                                    gap: 2,
+                                  }}
+                                >
+                                  <span>{fmtCompact(e.currency || currency, e.amount)}</span>
+                                  {e.currency && e.currency !== currency && (
+                                    <span style={{ fontSize: 11, color: 'var(--text3)' }}>
+                                      ≈{' '}
+                                      {fmtCompact(
                                         currency,
-                                        exchangeRates.usdToRon,
-                                        exchangeRates.eurToRon
-                                      )
-                                    )}
-                                  </span>
-                                )}
-                              </div>
-                            </td>
-                            <td style={{ color: 'var(--text3)', fontSize: 12 }}>{e.note || '—'}</td>
-                            <td>
-                              <button
-                                style={{ ...btnStyle, color: 'var(--text2)' }}
-                                onClick={() => handleEdit(e)}
-                              >
-                                ✎
-                              </button>
-                              <button
-                                style={{ ...btnStyle, color: 'var(--red)' }}
-                                onClick={() => handleDelete(e.id)}
-                              >
-                                ✕
-                              </button>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                                        convertCurrency(
+                                          e.amount,
+                                          e.currency,
+                                          currency,
+                                          exchangeRates.usdToRon,
+                                          exchangeRates.eurToRon
+                                        )
+                                      )}
+                                    </span>
+                                  )}
+                                </div>
+                              </td>
+                              <td data-label="Note" style={{ color: 'var(--text3)', fontSize: 12 }}>
+                                {e.note || '—'}
+                              </td>
+                              <td className="cell-actions">
+                                <button
+                                  style={{ ...btnStyle, color: 'var(--text2)' }}
+                                  onClick={() => handleEdit(e)}
+                                >
+                                  ✎
+                                </button>
+                                <button
+                                  style={{ ...btnStyle, color: 'var(--red)' }}
+                                  onClick={() => handleDelete(e.id)}
+                                >
+                                  ✕
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 );
               })}
